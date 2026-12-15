@@ -22,6 +22,9 @@ merged since 2018, and from the parser code that reads these files (`lib/people_
 | `data/vic/members.csv` | period of service in a Victorian chamber | `d.m.yyyy` |
 | `data/sa/people.csv` | South Australian member | |
 | `data/sa/members.csv` | period of service in a South Australian chamber | `d.m.yyyy` |
+| `data/wa/people.csv` | Western Australian member | |
+| `data/wa/members.csv` | period of service in a Western Australian chamber | `d.m.yyyy` |
+| `data/wa/review.csv` | Western Australian record or party history to check | |
 | `data/person-links.csv` | state member who is also someone in another parliament | |
 
 **The two date formats are different.** Members files use dots (`21.5.2022`); ministers files use slashes
@@ -200,6 +203,30 @@ can and cannot find:
 - **review.csv** lists the people it could not add: those whose page has no electoral history, a period with no start
   date, a period in neither chamber, or more than nine periods.
 
+### data/wa/people.csv, data/wa/members.csv and data/wa/review.csv
+
+Run `bundle exec ./fetch-wa-members.rb --cache-dir=tmp/wa-refresh tmp/wa-output` with Chrome or Chromium installed.
+Use a new cache folder for each update. Reuse the same folder to resume an interrupted download.
+Compare the three files with `data/wa/` before copying them over, keeping any corrections made by hand.
+
+- **wa id** comes from the [Biographical Register](https://www.parliament.wa.gov.au/Parliament/Library/MPHistoricalData.nsf/ScreenMemberBios).
+  Its `viewMemberFMID` list supplies the FileMaker member number and name. Each biography gives the service history.
+  The [Assembly](https://www.parliament.wa.gov.au/parliament/memblist.nsf/WebCurrentMembLA) and
+  [Council](https://www.parliament.wa.gov.au/parliament/memblist.nsf/WebCurrentMembLC) lists give current names, seats and parties.
+  Their profile pages link back to the register.
+- **person id** is 8,000,000 plus the wa id unless `data/person-links.csv` links the person to another parliament.
+  Check candidates with `bundle exec ./find-state-duplicates.rb --state=wa`.
+- **member id** is 8,000,000 plus the wa id plus a digit. The register numbers end in zero and can have six digits.
+  Use 1 for the first Assembly period, 2 for the first Council period and 3 to 9 for later periods in either house.
+  For example, WA id 500010 has member id 8500012 for its first Council period.
+- **Dates** describe service. For a Council election the term can start months after polling day.
+  The statewide Council replaced the regions on 22 May 2025. A change of house, seat or party starts a new period.
+- **review.csv** gives the name, source URL and reason. Ask Celso to check these entries. A party-only review keeps
+  the dated service with the party blank. Other entries stay out of both import files, including duplicate ids,
+  incomplete dates and conflicting Assembly seat histories. twfy reads only `people.csv` and `members.csv`.
+
+In twfy run `php artisan hansard:load-state-members wa ../openaustralia-parser/data/wa` or `make docker-load-wa-members`.
+
 ### data/person-links.csv
 
 Marks people in different parliaments as the same person: a state member who was also federal, or who moved from one
@@ -209,7 +236,7 @@ state to another. One row per state member who is linked. Columns: `person id, s
   linked to. For someone who was ever federal, that is `10000` plus their `person count` in `data/people.csv`, so
   `person count` 555 is `10555`. For someone who only sat in states, pick the first state's own id, such as `3002085`
   (3,000,000 plus the NSW id), and give each later state's row that same id. Pick it once and never change it.
-- **state** - the state, `NSW`, `VIC` or `SA`.
+- **state** - the state, `NSW`, `VIC`, `SA` or `WA`.
 - **state id** - the person's id in that state's own files, such as the `nsw id` in `data/nsw/people.csv`.
 - **name** - the person's name, so the file can be checked by eye. For NSW it must match `people.csv`.
 
