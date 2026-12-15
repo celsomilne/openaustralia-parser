@@ -53,7 +53,7 @@ RSpec.describe WaMembersFetcher do
     described_class.write(directory, *fetcher.fetch)
     expect(CSV.read(File.join(directory, "people.csv"), headers: true)["wa id"]).to eq(%w[20 30 500010])
     expect(CSV.read(File.join(directory, "members.csv"), headers: true).size).to eq(7)
-    expect(CSV.read(File.join(directory, "review.csv"), headers: true)["name"]).to eq(["Unclear, Dee", "Duplicate, Eli"])
+    expect(CSV.read(File.join(directory, "review.csv"), headers: true)["name"]).to eq(["Unclear, Dee", "Duplicate, Eli", "Ada Example", "Bo Sample", "Cy Former"])
   end
 
   it "uses saved responses on a second run" do

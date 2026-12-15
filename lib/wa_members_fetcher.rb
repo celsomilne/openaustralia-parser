@@ -51,6 +51,12 @@ class WaMembersFetcher
     exclude_conflicts(people)
     raise Error, "No WA members found" if people.empty?
 
+    people.each do |person|
+      next unless person.stints.any? { |stint| stint.party.to_s.empty? }
+
+      @review << ["#{person.first_name} #{person.last_name}", "#{REGISTER}/#{person.id}?OpenDocument", "check party history (party left blank)"]
+    end
+
     [people.sort_by(&:id), @review]
   ensure
     @client.close
@@ -110,7 +116,6 @@ class WaMembersFetcher
       next unless conflicts.key?(person.id)
 
       url = "#{REGISTER}/#{person.id}?OpenDocument"
-      @review.reject! { |_, link, _| link == url }
       @review << ["#{person.first_name} #{person.last_name}", url, conflicts.fetch(person.id)]
     end
   end
@@ -190,7 +195,7 @@ class WaMembersFetcher
     raise Review, "missing given name" if first.empty?
 
     stints = history(page, current)
-    assign_party(page, stints, current, name, id)
+    assign_party(page, stints, current)
     raise Review, "too many periods" if stints.size - stints.map(&:house).uniq.size > 7
 
     Person.new(id, title, first, last, stints)
@@ -304,13 +309,12 @@ class WaMembersFetcher
     [entered, left]
   end
 
-  def assign_party(page, stints, current, name_on_list, id)
+  def assign_party(page, stints, current)
     party = field(page, "PoliticalPartyService")
     text = clean(party)
     # A biography can describe several affiliations in prose without dating the changes.
     name = text[/\A(?:Labor|Liberal|Country Party|Nationalist|National Party|Independent|Nationals WA|Greens \(WA\)|Forrest Party|Oppositionist)(?=\z| Member | Joined )/]
     name = nil if text.match?(/resigned|then |until |expelled| independent|left the party|disendors|suspend/i)
-    @review << [name_on_list, "#{REGISTER}/#{id}?OpenDocument", "check party history (party left blank)"] if !name && text.match?(/resigned from|then |until |expelled| independent|left the party/i) && !current
     stints.each { |s| s.party = name }
     return unless current
 
