@@ -153,7 +153,8 @@ member id,vic id,name,chamber,electorate,party,date of election,type of election
 4001042,104,Simon Ramsay,Legislative Council,Western Victoria,Liberal Party,27.11.2010,"",23.11.2018,""
 4001051,105,Frank McGuire,Legislative Assembly,Broadmeadows,Australian Labor Party,18.2.2011,"",25.11.2022,""
 4001061,106,Josh Bull,Legislative Assembly,Sunbury,Australian Labor Party,29.11.2014,"","",""
-4001071,107,Samuel Peter Hibbins,Legislative Assembly,Prahran,"",29.11.2014,"",23.11.2024,""
+4001071,107,Samuel Peter Hibbins,Legislative Assembly,Prahran,The Australian Greens - Victoria,29.11.2014,"",31.10.2024,changed_party
+4001073,107,Samuel Peter Hibbins,Legislative Assembly,Prahran,Independent,1.11.2024,changed_party,23.11.2024,""
 4001081,108,Ben Carroll,Legislative Assembly,Niddrie,Australian Labor Party,24.3.2012,"","",""
 4001092,109,Cesar Melhem,Legislative Council,Western Metropolitan,Australian Labor Party,9.5.2013,"",25.11.2022,""
 4001102,110,Danny O'Brien,Legislative Council,Eastern Victoria,The Nationals,26.3.2014,"",15.3.2015,""
@@ -2126,7 +2127,7 @@ member id,vic id,name,chamber,electorate,party,date of election,type of election
 4017421,1742,Mark Gary Maas,Legislative Assembly,Narre Warren South,Australian Labor Party,24.11.2018,"",27.11.2026,""
 4017431,1743,Stephen John McGhie,Legislative Assembly,Melton,Australian Labor Party,24.11.2018,"",27.11.2026,""
 4017441,1744,Ali Cupper,Legislative Assembly,Mildura,Independent,24.11.2018,"",25.11.2022,""
-4017451,1745,Darren Leicester Cheeseman,Legislative Assembly,South Barwon,"",24.11.2018,"",27.11.2026,""
+4017451,1745,Darren Leicester Cheeseman,Legislative Assembly,South Barwon,Australian Labor Party,24.11.2018,"",27.11.2026,""
 4017462,1746,Stuart Grimley,Legislative Council,Western Victoria,Derryn Hinch's Justice Party,24.11.2018,"",25.11.2022,""
 4017472,1747,Tania Maree Maxwell,Legislative Council,Northern Victoria,Derryn Hinch's Justice Party,24.11.2018,"",25.11.2022,""
 4017482,1748,Tien Dung Kieu,Legislative Council,South-Eastern Metropolitan,Australian Labor Party,24.11.2018,"",25.11.2022,""
