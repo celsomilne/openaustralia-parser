@@ -2190,9 +2190,9 @@ member id,vic id,name,chamber,electorate,party,date of election,type of election
 4018032,1803,John Berger,Legislative Council,Southern Metropolitan,Australian Labor Party,26.11.2022,"","",""
 4018042,1804,Ryan Batchelor,Legislative Council,Southern Metropolitan,Australian Labor Party,26.11.2022,"","",""
 4018052,1805,Katherine Copsey,Legislative Council,Southern Metropolitan,The Australian Greens - Victoria,26.11.2022,"","",""
-4018062,1806,Moira Deeming,Legislative Council,Western Metropolitan,Liberal Party,26.11.2022,"",27.7.2026,""
-4018063,1806,Moira Deeming,Legislative Council,Western Metropolitan,Independent,28.7.2026,"",5.9.2026,""
-4018064,1806,Moira Deeming,Legislative Council,Western Metropolitan,Family First Victoria,6.9.2026,"","",""
+4018062,1806,Moira Deeming,Legislative Council,Western Metropolitan,Liberal Party,26.11.2022,"",27.7.2026,changed_party
+4018063,1806,Moira Deeming,Legislative Council,Western Metropolitan,Independent,28.7.2026,changed_party,5.9.2026,changed_party
+4018064,1806,Moira Deeming,Legislative Council,Western Metropolitan,Family First Victoria,6.9.2026,changed_party,"",""
 4018072,1807,Trung Luu,Legislative Council,Western Metropolitan,Liberal Party,26.11.2022,"","",""
 4018082,1808,David Ettershank,Legislative Council,Western Metropolitan,Legalise Cannabis Victoria,26.11.2022,"",27.11.2026,""
 4018092,1809,Jacinta Ermacora,Legislative Council,Western Victoria,Australian Labor Party,26.11.2022,"","",""
