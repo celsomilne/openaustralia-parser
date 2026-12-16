@@ -40,13 +40,16 @@ RSpec.describe SaHansardFetcher do
   end
 
   # A fictional subject.
-  def subject_xml(index)
-    %(<hansard schemaVersion="4.0"><proceeding><subject><name>Topic #{index}</name></subject></proceeding></hansard>)
+  def subject_xml(index, stage = "published")
+    %(<hansard schemaVersion="4.0"><reviewStage>#{stage}</reviewStage>) +
+      %(<proceeding><subject><name>Topic #{index}</name></subject></proceeding></hansard>)
   end
 
-  def answer_day(house_code, *indices)
+  def answer_day(house_code, *indices, stage: "published")
     answers["#{api}/#{house_code}/2026-11-26/toc"] = [200, toc(*indices)]
-    indices.each { |index| answers["#{api}/#{house_code}/2026-11-26/subject/#{index}"] = [200, subject_xml(index)] }
+    indices.each do |index|
+      answers["#{api}/#{house_code}/2026-11-26/subject/#{index}"] = [200, subject_xml(index, stage)]
+    end
   end
 
   def assembly_day
@@ -139,6 +142,34 @@ RSpec.describe SaHansardFetcher do
       it "drops a subject no longer listed" do
         fetch_day
         expect(Dir.children(File.join(assembly_day, "subjects")).sort).to eq(%w[1.xml 3.xml])
+      end
+    end
+
+    context "with a saved subject not yet published" do
+      before do
+        answers["#{api}/lh/2026-11-26/subject/2"] = [200, subject_xml(2, "proof")]
+        fetch_day
+        answers["#{api}/lh/2026-11-26/subject/2"] = [200, subject_xml(2, "corrected")]
+        requests.clear
+      end
+
+      it "fetches its day again" do
+        expect(fetch_day).to eq(fetched: 1, skipped: 1)
+      end
+
+      it "saves the subject as it is now" do
+        fetch_day
+        expect(File.read(File.join(assembly_day, "subjects", "2.xml"))).to eq(subject_xml(2, "corrected"))
+      end
+
+      it "asks only for that subject again" do
+        fetch_day
+        expect(requests.grep(/subject/)).to eq(["#{api}/lh/2026-11-26/subject/2?contentType=text%2Fxml&api-version=1.0"])
+      end
+
+      it "keeps the published subjects" do
+        fetch_day
+        expect(Dir.children(File.join(assembly_day, "subjects")).sort).to eq(%w[1.xml 2.xml])
       end
     end
 

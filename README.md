@@ -198,7 +198,9 @@ bundle exec ./vic-photos.rb
 The Parliament of South Australia publishes a [Hansard Public API](https://hansardsearch.parliament.sa.gov.au/docs/api/index.html),
 but its firewall answers anything that can't run its JavaScript check with a 403. `fetch-sa.rb` therefore asks the API
 through a headless Chrome, using the Ferrum gem, and saves each sitting day's table of contents and subjects, as XML,
-under `orig/sa_*_debates`. It needs Chrome or Chromium installed; set `BROWSER_PATH` if Ferrum can't find it.
+under `orig/sa_*_debates`. It needs Chrome or Chromium installed; set `BROWSER_PATH` if Ferrum can't find it. A saved
+day is fetched again when its table of contents changes, and a subject not yet `published` is asked for again each
+time its day is in the dates given, so pass dates that cover recent days to pick up corrections.
 
 ```
 bundle exec ./fetch-sa.rb 2026-11-01 2026-11-30

@@ -21,8 +21,10 @@ require_relative "sa_chrome_client"
 # subject at .../{date}/subject/{index}. The table of contents is the list of subjects: an event's subjectCount counts
 # something else, and asking for a subject past the last one listed answers 404.
 #
-# A day is fetched again when its table of contents changes. It is fetched into a hidden staging folder beside it and
-# only swapped into place once every subject has been fetched, as fetch-vic.rb does.
+# A day is fetched again when its table of contents changes. Corrections change a subject without changing the table of
+# contents, so a subject whose reviewStage isn't "published" is provisional, as twfy reads it, and is fetched again
+# each time its day is, until it is published. A day is fetched into a hidden staging folder beside it and only
+# swapped into place once every subject has been fetched, as fetch-vic.rb does.
 # See https://hansardsearch.parliament.sa.gov.au/docs/api/index.html
 class SaHansardFetcher
   class Error < StandardError; end
@@ -89,18 +91,45 @@ class SaHansardFetcher
     directory = day_directory(date, event)
     toc = get("#{event['houseCode']}/#{date}/toc")
     saved = File.join(directory, "toc.json")
-    return :skipped if File.exist?(saved) && File.read(saved) == toc
+    unchanged = File.exist?(saved) && File.read(saved) == toc
+    published = unchanged ? published_subjects(directory) : []
+    provisional = unchanged && published.size < Dir.glob(File.join(directory, "subjects", "*.xml")).size
+    return :skipped if unchanged && !provisional
 
-    @logger.info "#{date} #{HOUSE_DIRECTORIES[event['houseCode']]}: fetching#{' again, its contents changed' if File.exist?(saved)}"
+    @logger.info "#{date} #{HOUSE_DIRECTORIES[event['houseCode']]}: fetching#{reason(File.exist?(saved), provisional)}"
     Sentry.with_child_span(op: "sa.fetch_day", description: "#{date} #{event['houseCode']}") do |span|
       indices = subject_indices(toc)
       span&.set_data(:subjects, indices.size)
       staging = stage_day(directory, toc)
+      keep(published, staging)
       indices.each { |index| subject(staging, date, event["houseCode"], index) }
       save(File.join(staging, "event.json"), JSON.pretty_generate(event))
       swap_in(staging, directory)
     end
     :fetched
+  end
+
+  def reason(saved, provisional)
+    if provisional
+      " again, some subjects are not yet published"
+    elsif saved
+      " again, its contents changed"
+    end
+  end
+
+  # The saved day's subjects whose reviewStage is "published".
+  def published_subjects(directory)
+    Dir.glob(File.join(directory, "subjects", "*.xml")).select do |path|
+      Nokogiri::XML(File.read(path)).at_xpath("/hansard/reviewStage")&.text&.strip == "published"
+    end
+  end
+
+  # Copies the published subjects into the staging folder, so only the others are asked for again.
+  def keep(published, staging)
+    published.each do |path|
+      copy = File.join(staging, "subjects", File.basename(path))
+      FileUtils.cp(path, copy) unless File.exist?(copy)
+    end
   end
 
   # The subjects' indices, in the table of contents' order.
