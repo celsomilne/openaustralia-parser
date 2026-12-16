@@ -224,6 +224,10 @@ Compare the three files with `data/wa/` before copying them over, keeping any co
 - **review.csv** gives the name, source URL and reason. Ask Celso to check these entries. A party-only review keeps
   the dated service with the party blank. Other entries stay out of both import files, including duplicate ids,
   incomplete dates and conflicting Assembly seat histories. twfy reads only `people.csv` and `members.csv`.
+- **Corrections made by hand**, to carry over when the files are made again: Robin Chapple (100380), Rick Mazza
+  (100450) and Charles Smith (100490), whose entries give no period the fetcher can read; Adele Farina (100420),
+  whose entry ends her term on 22 May 2021 instead of 21 May; and Paul Brown (100540), whose entry ends his term on
+  22 May 2017 although it says he resigned on 6 February 2017.
 
 In twfy run `php artisan hansard:load-state-members wa ../openaustralia-parser/data/wa` or `make docker-load-wa-members`.
 
