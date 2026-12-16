@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "base64"
 require "csv"
 require "date"
 require "fileutils"
@@ -80,6 +81,14 @@ class SaMembersFetcher
     [people.sort_by(&:id), review]
   end
 
+  # A member's photo, which their page embeds as a data URI, or nil if the page has none. The URI says PNG but holds a
+  # JPEG, so the bytes are returned as they are, whatever it says.
+  def photo(id)
+    source = Nokogiri::HTML(member_page(id)).at_css("img.round-wrap")&.[]("src").to_s
+    data = source[%r{\Adata:image/\w+;base64,(.+)\z}m, 1]
+    data && Base64.decode64(data)
+  end
+
   # Writes people.csv, members.csv and review.csv into a folder.
   def self.write(directory, people, review)
     FileUtils.mkdir_p(directory)
@@ -158,10 +167,13 @@ class SaMembersFetcher
 
   def person(entry)
     id = Integer(entry["pm_Id"])
-    url = MEMBER_URL + id.to_s
-    document = Nokogiri::HTML(cached("#{id}.html") { get(url) })
+    document = Nokogiri::HTML(member_page(id))
     Person.new(id: id, title: title(entry["pm_Title"]), first_name: entry["pm_FirstName"].to_s.strip,
-               last_name: last_name(entry["pm_LastName"]), url: url, stints: stints(document))
+               last_name: last_name(entry["pm_LastName"]), url: MEMBER_URL + id.to_s, stints: stints(document))
+  end
+
+  def member_page(id)
+    cached("#{id}.html") { get(MEMBER_URL + id.to_s) }
   end
 
   # The list puts honours after the last name, such as "Lawson RFD KC", which members.csv leaves out.

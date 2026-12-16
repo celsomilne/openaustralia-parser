@@ -214,6 +214,15 @@ bundle exec ./fetch-sa-members.rb tmp/sa-data
 
 In twfy, `make docker-load-sa-members` then `make docker-load-sa` load them into the dev database.
 
+`sa-photos.rb` puts the photo each member's page embeds into twfy's images folder (`FILEIMAGEPATH`), as
+`vic-photos.rb` does for Victoria, for each person in `data/sa`. It reads the pages `fetch-sa-members.rb` kept in
+`tmp/sa-members` and fetches only those missing. A linked person's federal photo is kept, and a photo already there in
+every size isn't read again. Pass `--output-dir` to write somewhere else.
+
+```
+bundle exec ./sa-photos.rb
+```
+
 ## Backfilling a real local dev database
 
 The steps above (`make services-up` + `bundle exec rspec`) get you a working *test* database, but that's

@@ -121,6 +121,30 @@ RSpec.describe SaMembersFetcher do
     end
   end
 
+  describe "#photo" do
+    let(:jpeg) { "\xFF\xD8\xFF\xE0fictional".b }
+
+    before do
+      source = "data:image/png;base64,#{Base64.strict_encode64(jpeg)}"
+      stub_request(:get, "#{SaMembersFetcher::MEMBER_URL}9006")
+        .to_return(body: %(<html><body><img class="round-wrap" src="#{source}" alt="Ed Example" /></body></html>))
+    end
+
+    it "decodes the photo the page embeds" do
+      expect(fetcher.photo(9006)).to eq(jpeg)
+    end
+
+    it "is nil for a page with no photo" do
+      expect(fetcher.photo(9002)).to be_nil
+    end
+
+    it "reads a page fetch already kept" do
+      fetcher.fetch
+      fetcher.photo(9002)
+      expect(a_request(:get, "#{SaMembersFetcher::MEMBER_URL}9002")).to have_been_made.once
+    end
+  end
+
   describe ".member_rows" do
     it "numbers a first Council period 2" do
       expect(rows(9001).first.first).to eq(5_090_012)
