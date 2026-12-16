@@ -228,6 +228,16 @@ bundle exec ./fetch-wa.rb 2026-11-01 2026-11-30
 
 In twfy, `make docker-load-wa-members` then `make docker-load-wa` load the members and Hansard into the dev database.
 
+`wa-photos.rb` puts the photo each member's Biographical Register entry shows into twfy's images folder
+(`FILEIMAGEPATH`), as `vic-photos.rb` does for Victoria, for each person in `data/wa`. It reads the entries
+`fetch-wa-members.rb` kept in `tmp/wa-members` and fetches only those missing, a second apart. A linked person's
+federal photo is kept, and a photo already there in every size isn't read again. Pass `--output-dir` to write
+somewhere else.
+
+```
+bundle exec ./wa-photos.rb
+```
+
 ## Backfilling a real local dev database
 
 The steps above (`make services-up` + `bundle exec rspec`) get you a working *test* database, but that's

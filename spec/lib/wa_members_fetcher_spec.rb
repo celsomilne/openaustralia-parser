@@ -8,7 +8,7 @@ RSpec.describe WaMembersFetcher do
   subject(:fetcher) { described_class.new(cache_dir: directory, client: client, delay: 0, logger: Logger.new(nil)) }
 
   let(:directory) { Dir.mktmpdir }
-  let(:client) { instance_double(SaChromeClient, close: nil) }
+  let(:client) { instance_double(WaChromeClient, close: nil) }
   let(:people) { fetcher.fetch.first }
 
   def fixture(name)
@@ -18,6 +18,7 @@ RSpec.describe WaMembersFetcher do
   before do
     allow(client).to receive(:get) do |url|
       body = case url
+             when %r{/Photo/} then "photo bytes"
              when /ReadViewEntries/ then fixture("list.xml")
              when /WebCurrentMemb(LA|LC)/ then fixture("#{Regexp.last_match(1).downcase}.html")
              when /WAllMembersFlat2/
@@ -82,5 +83,27 @@ RSpec.describe WaMembersFetcher do
     page = fixture("20.html").sub("22 May 2017.", "11 March 2017 for the term commencing 22 May 2017.")
     File.write(File.join(directory, "20.html"), page)
     expect(people.first.stints.first.entered).to eq(Date.new(2017, 5, 22))
+  end
+
+  describe "#photo" do
+    it "gives the bytes of the photo a register entry shows" do
+      expect(fetcher.photo(20)).to eq("photo bytes")
+    end
+
+    it "asks for the photo as bytes, from the address the entry gives" do
+      fetcher.photo(20)
+      expect(client).to have_received(:get)
+        .with("#{described_class::SITE}/parliament/library/mphistoricaldata.nsf/f55186aea595330c48258c5f002ff969/" \
+              "66ac0c8151f05d4f48258a390031f3a8/Photo/0.84?OpenElement&FieldElemFormat=gif", binary: true)
+    end
+
+    it "gives nil for an entry with no photo" do
+      expect(fetcher.photo(30)).to be_nil
+    end
+
+    it "reads an entry already in the cache" do
+      File.write(File.join(directory, "20.html"), "<p>No photo here</p>")
+      expect(fetcher.photo(20)).to be_nil
+    end
   end
 end

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "base64"
 require "ferrum"
 require "json"
 
@@ -26,19 +27,30 @@ class WaChromeClient
   # How long to wait for an answer, in seconds. A day's XML is under a megabyte.
   REQUEST_TIMEOUT = 60
 
+  # Reads a response's bytes as base64, a block at a time, as String.fromCharCode takes only so many arguments.
+  BASE64_BODY = <<~JS
+    response.arrayBuffer().then(buffer => {
+      const bytes = new Uint8Array(buffer);
+      let text = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(text);
+    })
+  JS
+
   def initialize(browser_path: ENV.fetch("BROWSER_PATH", nil), sleeper: Kernel.method(:sleep))
     @browser_path = browser_path
     @sleeper = sleeper
   end
 
   # Returns the status and the body exactly as the server sent it. When the firewall asks for its check again, the
-  # start page is opened again and the address asked for once more.
-  def get(url)
+  # start page is opened again and the address asked for once more. Pass binary: true for an image, whose bytes
+  # would not survive being read as text.
+  def get(url, binary: false)
     pass_check unless @checked
-    status, body = fetch(url)
+    status, body = fetch(url, binary)
     if challenge?(body)
       pass_check
-      status, body = fetch(url)
+      status, body = fetch(url, binary)
       raise Error, "#{url} is still behind the firewall's check" if challenge?(body)
     end
     [status, body]
@@ -73,16 +85,19 @@ class WaChromeClient
     raise Error, "#{START_PAGE} is still behind the firewall's check after #{CHALLENGE_WAIT} seconds"
   end
 
-  def fetch(url)
+  def fetch(url, binary)
     raise Error, "#{url} is not on #{SITE}" unless url.start_with?("#{SITE}/")
 
+    # The page can only hand back a string, so bytes come back as base64.
+    read = binary ? BASE64_BODY : "response.text()"
     answer = browser.page.evaluate(<<~JS)
       fetch(#{url.to_json}, { credentials: "same-origin", signal: AbortSignal.timeout(#{REQUEST_TIMEOUT * 1000}) })
-        .then(response => response.text().then(body => ({ status: response.status, body: body })))
+        .then(response => #{read}.then(body => ({ status: response.status, body: body })))
     JS
     raise Error, "#{url} gave no response" unless answer.is_a?(Hash)
 
-    [answer["status"], answer["body"].to_s]
+    body = answer["body"].to_s
+    [answer["status"], binary ? Base64.strict_decode64(body) : body]
   end
 
   def challenge?(body)
