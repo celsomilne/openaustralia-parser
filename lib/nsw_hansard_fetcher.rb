@@ -51,15 +51,19 @@ class NswHansardFetcher
   end
 
   # Fetches every chamber's sitting days from from_date to to_date inclusive. Returns how many chamber days were
-  # fetched and how many were already saved and unchanged.
+  # fetched, how many were already saved and unchanged, and how many have no table of contents. A day before about
+  # 1991 is only published as PDF, and a day not yet published has no contents either, so the listing gives them an
+  # empty or null TocDocId.
   def fetch(from_date, to_date)
-    result = { fetched: 0, skipped: 0 }
+    result = { fetched: 0, skipped: 0, no_contents: 0 }
     (from_date.year..to_date.year).each do |year|
       sitting_days(year).each do |day|
         date = Date.parse(day["date"])
         next unless (from_date..to_date).cover?(date)
 
         day["Events"].each do |event|
+          next result[:no_contents] += 1 if event["TocDocId"].to_s.strip.empty?
+
           outcome = fetch_chamber_day(date, day.merge(event).except("Events"))
           result[outcome] += 1
         end

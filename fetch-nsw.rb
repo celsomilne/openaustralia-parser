@@ -52,7 +52,8 @@ class FetchNsw
     output_dir = options[:output_dir] || Configuration.new.xml_path
 
     result = NswHansardFetcher.new(output_dir: output_dir, delay: options[:delay]).fetch(from_date, to_date)
-    puts "Fetched #{result[:fetched]} chamber days into #{output_dir}/orig, #{result[:skipped]} were already saved"
+    puts "Fetched #{result[:fetched]} chamber days into #{output_dir}/orig, #{result[:skipped]} were already saved, " \
+         "#{result[:no_contents]} have no table of contents"
   end
 end
 

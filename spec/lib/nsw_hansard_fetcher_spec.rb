@@ -76,11 +76,31 @@ RSpec.describe NswHansardFetcher do
   after { FileUtils.remove_entry(output_dir) }
 
   describe "#fetch" do
+    context "with days that have no table of contents" do
+      let(:listing) do
+        [{ "date" => "1990-11-29", "style" => "", "tooltip" => "", "Events" => [
+          { "Chamber" => "Legislative Assembly", "PdfDocId" => "HANSARD-3-20", "TocDocId" => "", "Uncorrected" => false },
+          { "Chamber" => "Legislative Council", "PdfDocId" => "HANSARD-4-20", "TocDocId" => nil, "Uncorrected" => false }
+        ] }]
+      end
+
+      before { stub_request(:get, "#{base}/year/1990").to_return(body: JSON.generate(listing)) }
+
+      it "counts them" do
+        expect(fetcher.fetch(Date.new(1990, 11, 29), Date.new(1990, 11, 29))).to eq(fetched: 0, skipped: 0, no_contents: 2)
+      end
+
+      it "asks for no table of contents" do
+        fetcher.fetch(Date.new(1990, 11, 29), Date.new(1990, 11, 29))
+        expect(a_request(:get, %r{/daily/tableofcontents/})).not_to have_been_made
+      end
+    end
+
     context "with a range holding one sitting date" do
       let!(:result) { fetcher.fetch(Date.new(2026, 3, 1), Date.new(2026, 3, 31)) }
 
       it "counts the chamber days it fetched" do
-        expect(result).to eq(fetched: 2, skipped: 0)
+        expect(result).to eq(fetched: 2, skipped: 0, no_contents: 0)
       end
 
       it "saves each chamber in its own folder" do
@@ -124,7 +144,7 @@ RSpec.describe NswHansardFetcher do
       before { fetcher.fetch(Date.new(2026, 3, 5), Date.new(2026, 3, 5)) }
 
       it "skips days that are saved and unchanged" do
-        expect(fetcher.fetch(Date.new(2026, 3, 5), Date.new(2026, 3, 5))).to eq(fetched: 0, skipped: 2)
+        expect(fetcher.fetch(Date.new(2026, 3, 5), Date.new(2026, 3, 5))).to eq(fetched: 0, skipped: 2, no_contents: 0)
       end
 
       it "makes no further requests for them" do
@@ -143,7 +163,7 @@ RSpec.describe NswHansardFetcher do
       end
 
       it "fetches that chamber day again" do
-        expect(fetcher.fetch(Date.new(2026, 3, 5), Date.new(2026, 3, 5))).to eq(fetched: 1, skipped: 1)
+        expect(fetcher.fetch(Date.new(2026, 3, 5), Date.new(2026, 3, 5))).to eq(fetched: 1, skipped: 1, no_contents: 0)
       end
 
       it "replaces the saved fragments" do
