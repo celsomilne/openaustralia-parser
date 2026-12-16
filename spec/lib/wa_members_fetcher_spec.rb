@@ -83,4 +83,71 @@ RSpec.describe WaMembersFetcher do
     File.write(File.join(directory, "20.html"), page)
     expect(people.first.stints.first.entered).to eq(Date.new(2017, 5, 22))
   end
+
+  context "with a former member's entry" do
+    let(:former) { people.find { |person| person.id == 30 } }
+
+    def entry(service, retired:, elected: nil)
+      File.write(File.join(directory, "30.html"), <<~HTML)
+        <table>
+        <tr><td><label for="DateElected">Date first elected</label></td><td>#{elected}</td></tr>
+        <tr><td><label for="YearRetired">Year Retired/Resigned</label></td><td>#{retired}</td></tr>
+        <tr><td><label for="ParliamentaryService">Service</label></td><td></td><td><ul><li>#{service}</li></ul></td></tr>
+        </table>
+      HTML
+    end
+
+    it "sets aside the register's test entry under a member's number" do
+      list = fixture("list.xml").sub('entries="5"', 'entries="6"')
+                                .sub("</viewentries>", <<~XML)
+                                  <viewentry>
+                                    <entrydata columnnumber="0" name="filemakermemberid"><text>30</text></entrydata>
+                                    <entrydata columnnumber="1" name="$11"><text>Member, Mr Test</text></entrydata>
+                                  </viewentry>
+                                  </viewentries>
+                                XML
+      File.write(File.join(directory, "list.xml"), list)
+      expect(former.last_name).to eq("Former")
+    end
+
+    it "ends a Council term that ends on election day on the next 21 May" do
+      entry("MLC for South Metropolitan Region from 22 May 1997 to 13 March 2021. Did not contest the general " \
+            "election of 13 March 2021 (term ended 21 May).", retired: "2021")
+      expect(former.stints.last.left).to eq(Date.new(2021, 5, 21))
+    end
+
+    it "ends an open Council term on the 21 May after the election it was lost at" do
+      entry("MLC for South West Region from 22 May 2009. Re-elected 2013 and 2017 for terms commencing 22 May. " \
+            "Did not contest the general election of 13 March 2021.", retired: "2021")
+      expect(former.stints.last.left).to eq(Date.new(2021, 5, 21))
+    end
+
+    it "ends an open Assembly term at the election it was lost at" do
+      entry("MLA Scarborough from 6 September 2008. Re-elected 2013 and 2017. Defeated at the general election of " \
+            "13 March 2021 by Someone Else.", retired: "2021")
+      expect(former.stints.last.left).to eq(Date.new(2021, 3, 13))
+    end
+
+    it "keeps the words about the term out of the region" do
+      entry("MLC North Metropolitan Region for a term commencing 22 May 2017. Defeated 13 March 2021 (term " \
+            "concluded 21 May)", retired: "2021")
+      expect(former.stints.last.seat).to eq("North Metropolitan Region")
+    end
+
+    it "names a region as the Electoral Commission does" do
+      entry("MLC South-West from 22 May 2021 to 21 May 2025. Defeated 8 March 2025.", retired: "2025")
+      expect(former.stints.last.seat).to eq("South West Region")
+    end
+
+    it "puts a region the entry gives as an Assembly seat in the Council" do
+      entry("MLA South West Region from 22 May 2021 to 21 May 2025. Defeated 8 March 2025.", retired: "2025")
+      expect(former.stints.last.house).to eq("MLC")
+    end
+
+    it "starts a member elected on a recount on the recount, before they were sworn in" do
+      entry("MLC South West Region from 19 September 2023 to 21 May 2025. Elected for the South West Region on " \
+            "19 September 2023 following a recount to fill the vacancy.", retired: "2025", elected: "28 September 2023")
+      expect(former.stints.first.entered).to eq(Date.new(2023, 9, 19))
+    end
+  end
 end

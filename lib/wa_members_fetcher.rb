@@ -20,6 +20,10 @@ class WaMembersFetcher
   ID_OFFSET = 8_000_000
   DATE = /\d{1,2} [A-Za-z]+ \d{4}/
   PERIOD = /\A(ML[AC]) (?:for )?(.+?)[, ]+(?:from )?(#{DATE})(?: \(by[- ]election\))? *(?:(?:–|-|to) *(#{DATE}|present))?(?=[., (]|\z)/i
+  # The regions that elected the Council from 1989 to 2025, which entries sometimes write without "Region" or with a
+  # hyphen.
+  REGIONS = ["Agricultural", "East Metropolitan", "Mining and Pastoral", "North Metropolitan", "South Metropolitan",
+             "South West"].freeze
   Stint = Struct.new(:house, :seat, :entered, :left, :party, :reason)
   Person = Struct.new(:id, :title, :first_name, :last_name, :stints)
 
@@ -142,9 +146,11 @@ class WaMembersFetcher
     rows = doc.xpath("/viewentries/viewentry")
     raise Error, "Incomplete WA register" if rows.empty? || rows.size != doc.root["toplevelentries"].to_i
 
-    rows.map do |row|
+    entries = rows.map do |row|
       [Integer(row.at_xpath('entrydata[@name="filemakermemberid"]/text').text, 10), row.at_xpath('entrydata[@columnnumber="1"]/text').text.strip]
     end
+    # The register also lists a test entry, under Paul Lilburne's number.
+    entries.reject { |_, name| name == "Member, Mr Test" }
   end
 
   # Only a listing here establishes that a period with no end date is still current.
@@ -221,7 +227,7 @@ class WaMembersFetcher
 
     # A short mention of a new seat sometimes precedes its full entry (for example Bateman).
     stints.reject! { |s| !s.left && stints.any? { |t| t.left && [t.house, t.seat, t.entered] == [s.house, s.seat, s.entered] } }
-    check_start(stints.first, elected)
+    check_start(stints.first, elected, lines.any? { |line| line.include?("following a recount") })
     # MacTiernan moved directly from North Metropolitan to South West in the 2021 Council election.
     if lines.any? { |line| line.start_with?("MLC North Metropolitan Region elected 11 March 2017") } &&
        lines.any? { |line| line.start_with?("MLC South West Region 13 March 2021") }
@@ -231,11 +237,13 @@ class WaMembersFetcher
     stints
   end
 
-  def check_start(first, elected)
+  def check_start(first, elected, recount)
     return unless elected.match?(/\A#{DATE}\z/)
 
     date = Date.parse(elected)
     return if date == first.entered
+    # A Council vacancy is filled by a recount, and the member is sworn in some days after it.
+    return if first.house == "MLC" && recount && (date - first.entered).between?(1, 31)
     # Council elections precede the start of the term, sometimes in the previous calendar year.
     return if first.house == "MLC" && first.entered.strftime("%d-%m") == "22-05" && (first.entered - date).between?(1, 365)
 
@@ -281,28 +289,37 @@ class WaMembersFetcher
       raise Review, "multiple date ranges in one entry" if match.post_match.match?(/#{DATE} *(?:–|-|to) *#{DATE}/)
 
       _, chamber, seat, from, to = match.to_a
-      seat = seat.delete("*").sub(/\Athe (?:seat of )?/, "").sub(/ (?:\(by-election\)|\(new seat\)|elected)\z/, "")
+      seat = seat.delete("*").sub(/\Athe (?:seat of )?/, "").sub(/ (?:\(by-election\)|\(new seat\)|elected|for a term commencing)\z/, "")
       seat = "Mirrabooka" if seat == "Mirrabooks" && part.include?("for Mirrabooka")
       raise Review, "check electorate #{seat}" if seat.match?(/[(),]/)
 
       entered = Date.parse(from)
       left = to && to != "present" ? Date.parse(to) : nil
+      # Regions elect the Council. Sophia Moermond's entry puts her South West Region seat in the Assembly.
+      chamber = "MLC" if chamber == "MLA" && seat.end_with?(" Region")
+      region = seat.tr("-–", "  ").delete_suffix(" Region")
+      seat = "#{region} Region" if chamber == "MLC" && REGIONS.include?(region)
       if chamber == "MLC"
         entered, left = council_dates(part, entered, left)
       elsif !left && part.include?("Electorate abolished in the redistribution of 2023")
         left = Date.new(2025, 3, 7)
+      elsif !left && (election = part[/(?:defeated at|did not contest) the general election of (#{DATE})/i, 1])
+        left = Date.parse(election)
       end
       Stint.new(chamber, seat, entered, left)
     end
   end
 
-  # A Council term ends on 21 May. A defeat in March doesn't end it on election day.
+  # A Council term ends on 21 May. A defeat or retirement at an election earlier in the year doesn't end it on election
+  # day, so an entry that ends there, or doesn't say when it ended, ends on the next 21 May.
   # Use explicit evidence of a new term, never bridge a gap between elections.
   def council_dates(part, entered, left)
     start = part[/term commencing (?:on )?(22 May \d{4})/i, 1]
     entered = Date.parse(start) if start && (Date.parse(start) - entered).between?(1, 365)
-    if part.include?("Defeated 13 March 2021") && !left
-      left = Date.new(2021, 5, 21)
+    elections = part.scan(/(?:Defeated|did not contest the general election of) (#{DATE})/i).flatten.map { |date| Date.parse(date) }
+    election = left ? elections.find { |date| date == left } : elections.max
+    if election && election > entered && election < Date.new(election.year, 5, 21)
+      left = Date.new(election.year, 5, 21)
     elsif part.include?("Re-elected 2017, 2021 and 2025") && left == Date.new(2021, 5, 21)
       left = Date.new(2025, 5, 21)
     end

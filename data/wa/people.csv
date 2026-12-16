@@ -3,6 +3,7 @@ wa id,title,first name,last name
 20,Mr,Peter,Abetz
 30,Mr,John Hugh,Ackland
 40,Mr,Ross Andrew,Ainsworth
+50,Mr,Francesco Angelo,Alban
 60,Dr,Ian Christopher,Alexander
 80,Mr,Hugh David,Andrew
 90,Mr,Paul William,Andrews
@@ -21,6 +22,7 @@ wa id,title,first name,last name
 270,Mr,Ronald Edward,Bertram
 280,Mr,Arthur William,Bickerton
 300,Mr,Barry Roy,Blaikie
+310,Mr,Ian Charles,Blayney
 320,Mr,Robert Clyde,Bloffwitch
 330,Hon,Michael Francis,Board
 350,Sir,William Stewart,Bovell
@@ -163,6 +165,7 @@ wa id,title,first name,last name
 2030,,Thomas Hamlet,Harrison
 2040,,Thomas George,Hart
 2050,,Thomas Augustine,Hartrey
+2060,Hon,Liza Mary,Harvey
 2080,,William Ralph Boucher,Hassell
 2100,,Robert,Hastie
 2110,Mr,Christopher David,Hatton
@@ -215,6 +218,7 @@ wa id,title,first name,last name
 2750,Hon,Graham Donald,Kierath
 2770,,Ronald Wilfred,Kitney
 2780,Hon,John Charles,Kobelke
+2790,Mr,Antonio,Krsticevic
 2800,Hon,Robert Charles,Kucera
 2810,,George James,Lambert
 2830,,Titus,Lander
@@ -262,6 +266,7 @@ wa id,title,first name,last name
 3340,,Ross,McDonald
 3360,Hon,James Andrew,McGinty
 3370,Hon,Mark,McGowan
+3380,Mr,John Edwin,McGrath
 3390,Hon,Simone,McGurk
 3400,Hon,Sheila Margaret,McHale
 3410,,Kenneth Finlay,McIver
@@ -271,7 +276,9 @@ wa id,title,first name,last name
 3480,,George Frederick,McWilliams
 3490,,Andrew,Mensaros
 3500,Ms,Libby,Mettam
+3510,Mr,Paul Terrance,Miles
 3530,Hon,Kevin John,Minson
+3540,Ms,Andrea Ruth,Mitchell
 3550,,Clayton Clealand Bickley,Mitchell
 3580,,James,Moiler
 3590,,Arthur McAlister,Moir
@@ -285,6 +292,7 @@ wa id,title,first name,last name
 3720,,John Francis,Mullany
 3730,,Selby Walter,Munsie
 3750,,James,Murray
+3770,Hon Dr,Michael Dennis,Nahan
 3780,,William Ralph,Nairn
 3790,,Cambell Crawford,Nalder
 3810,,Crawford David,Nalder
@@ -395,6 +403,7 @@ wa id,title,first name,last name
 5150,,Alexander Donald,Taylor
 5160,,George,Taylor
 5170,,Ian Frederick,Taylor
+5180,Mr,Matthew Howard,Taylor
 5200,,William Francis,Telfer
 5210,Hon,David Alan,Templeman
 5230,Hon Dr,Steve,Thomas
@@ -486,6 +495,7 @@ wa id,title,first name,last name
 7190,Hon,Suzanne Mary,Ellery
 7200,Hon Dr,Sally Elizabeth,Talbot
 7220,Hon,Donna Evelyn Mary,Faragher
+7250,Mrs,Alyssa Kathleen,Hayden
 7270,Hon,Nick,Goiran
 7280,Hon,Stephen,Dawson
 7290,Hon,Alanna,Clohesy
@@ -493,6 +503,7 @@ wa id,title,first name,last name
 7310,Hon,Samantha,Rowe
 7670,Ms,Rebecca Sue,Stephens
 7680,Ms,Kim,Giddens
+7690,Mr,Paul Robert,Lilburne
 7700,Ms,Christine Maelisa,Tonkin
 7710,Mr,David,Scaife
 7720,Ms,Jodie,Hanns
@@ -546,6 +557,7 @@ wa id,title,first name,last name
 100120,Mr,Peter,Foster
 100140,Mrs,Lorna,Harper
 100150,Mr,James,Hayward
+100170,Ms,Louise Maree,Kingston
 100180,Hon,Ayor,Makur Chuot
 100210,Ms,Sophia,Moermond
 100220,Mrs,Shelley Nicole,Payne
@@ -558,11 +570,14 @@ wa id,title,first name,last name
 100320,Mr,Wilson Robert,Tucker
 100330,Hon Dr,Brian,Walker
 100340,Ms,Victoria,Helps
+100360,Hon,Kenneth Charles,Baston
+100370,Ms,Jacqui Ellen,Boydell
 100390,Hon,James Edward,Chown
 100400,Hon,Tim,Clifford
 100410,Ms,Diane Marie,Evers
 100420,Hon,Adele,Farina
 100430,Mr,Laurie William,Graham
+100440,Hon,Colin James,Holt
 100460,Hon,Michael,Mischin
 100470,Hon,Simon McDonnell,O'Brien
 100480,Mr,Robin David,Scott
@@ -571,8 +586,10 @@ wa id,title,first name,last name
 100520,Ms,Alison Marie,Xamon
 100540,Mr,Paul John,Brown
 100550,Mr,Phillip John,Edman
+100560,Mr,Brian Charles,Ellis
 100570,Mr,Dave,Grills
 100580,Hon,Nigel Charles,Hallett
+100600,Mr,Mark William,Lewis
 100610,Ms,Lynn Ellen,MacLaren
 100620,Ms,Laine Courtney,McDonald
 100630,Hon,Robyn Mary,McSweeney
@@ -610,6 +627,7 @@ wa id,title,first name,last name
 101040,Hon,Derrick Gordon,Tomlinson
 101050,Hon,Eric James,Charlton
 101060,Hon,Cheryl May,Davenport
+101070,Mr,Dexter Melvyn,Davies
 101080,Hon,George Maxwell,Evans
 101090,Hon,Stanley John,Halden
 101100,Hon,Thomas Richard,Helm
