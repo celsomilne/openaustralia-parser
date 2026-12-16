@@ -8,7 +8,7 @@ RSpec.describe WaMembersFetcher do
   subject(:fetcher) { described_class.new(cache_dir: directory, client: client, delay: 0, logger: Logger.new(nil)) }
 
   let(:directory) { Dir.mktmpdir }
-  let(:client) { instance_double(SaChromeClient, close: nil) }
+  let(:client) { instance_double(WaChromeClient, close: nil) }
   let(:people) { fetcher.fetch.first }
 
   def fixture(name)

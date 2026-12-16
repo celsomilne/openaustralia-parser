@@ -6,7 +6,7 @@ require "digest"
 require "fileutils"
 require "logger"
 require "nokogiri"
-require_relative "sa_chrome_client"
+require_relative "wa_chrome_client"
 
 # The WA Parliamentary Library's Biographical Register covers both current and former members.
 # Its FileMaker number identifies a person across changes of seat, party and house.
@@ -23,7 +23,7 @@ class WaMembersFetcher
   Stint = Struct.new(:house, :seat, :entered, :left, :party, :reason)
   Person = Struct.new(:id, :title, :first_name, :last_name, :stints)
 
-  def initialize(cache_dir:, delay: 0.5, logger: Logger.new($stdout), client: SaChromeClient.new)
+  def initialize(cache_dir:, delay: 0.5, logger: Logger.new($stdout), client: WaChromeClient.new)
     @cache_dir = cache_dir
     @delay = delay
     @logger = logger
