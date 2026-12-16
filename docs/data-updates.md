@@ -85,9 +85,9 @@ Columns: `Name, From, To, Position`.
 
 New South Wales members, kept apart from the federal files. NSW Hansard prints the Parliament's own member id with
 every speech, so these files link that id to a person and need no name matching. `parse-members.rb` does not read
-them. Load them into twfy's database with `php artisan hansard:load-nsw-members ../openaustralia-parser/data/nsw`, run in
-the twfy folder, and run it again after any edit. It checks both files first and saves nothing if a line is wrong,
-naming the file and line.
+them. Load them into twfy's database with `php artisan hansard:load-state-members nsw ../openaustralia-parser/data/nsw`,
+run in the twfy folder, and run it again after any edit. It checks both files first and saves nothing if a line is
+wrong, naming the file and line.
 
 The Parliament publishes spreadsheets of current and former members, ministers and office holders on its
 [downloadable lists](https://www.parliament.nsw.gov.au/members-and-electorates/members-and-ministers/downloadable-lists)
@@ -131,9 +131,7 @@ ending on a date and the next one starting the same date is fine, and on that da
 
 For former members, adjacent terms in the same electorate may be combined. Where electorate dates leave gaps within
 a chamber period, rows with a blank electorate record the chamber service without assigning a seat. Unknown party
-affiliations are left blank. `data/nsw/former-members-review.csv` lists profiles not imported because their chamber
-periods conflict or are missing, and imported profiles whose electorate histories were omitted. Check the linked
-Parliament profile and resolve each entry before removing it.
+affiliations are left blank.
 
 A speech read out in the other chamber is printed under the original member's id, so a person's rows are for the
 chamber they sit in, not wherever they were seen speaking.
@@ -214,7 +212,7 @@ state to another. One row per state member who is linked. Columns: `person id, s
 - **name** - the person's name, so the file can be checked by eye. For NSW it must match `people.csv`.
 
 Federal members need no row, because their id is already the one in **person id**. Load the state's members again
-after changing this file (`hansard:load-nsw-members`, or `hansard:load-state-members vic`), which re-points their rows.
+after changing this file (`hansard:load-state-members nsw`, `vic` or `sa`), which re-points their rows.
 
 The spec in `spec/lib/person_links_spec.rb` fails if a row names a person who is missing from the files, points at an
 id that no federal or state person has, has the wrong name, or lists a state person twice.
