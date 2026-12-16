@@ -214,6 +214,20 @@ bundle exec ./fetch-sa-members.rb tmp/sa-data
 
 In twfy, `make docker-load-sa-members` then `make docker-load-sa` load them into the dev database.
 
+### Western Australian Hansard
+
+The Parliament of Western Australia publishes each chamber's sitting day as one XML file, from April 2021 on (earlier
+days are PDFs only). Its whole site is behind the same kind of firewall as South Australia's, and sends the XML as a
+download, so `fetch-wa.rb` opens a page in a headless Chrome to pass the firewall's check and asks for each file from
+inside it. It saves the day, with the sitting calendar's entry for it, under `orig/wa_*_debates`. A day saved in its
+final form is not fetched again unless you pass `--refetch`; one saved as a draft is fetched again until it is final.
+
+```
+bundle exec ./fetch-wa.rb 2026-11-01 2026-11-30
+```
+
+In twfy, `make docker-load-wa-members` then `make docker-load-wa` load the members and Hansard into the dev database.
+
 ## Backfilling a real local dev database
 
 The steps above (`make services-up` + `bundle exec rspec`) get you a working *test* database, but that's
