@@ -32,6 +32,8 @@ merged since 2018, and from the parser code that reads these files (`lib/people_
 | `data/tas/members.csv` | period of service in a Tasmanian chamber | `d.m.yyyy` |
 | `data/tas/tec-results.txt` | Tasmanian Electoral Commission result page already used | |
 | `data/person-links.csv` | state member who is also someone in another parliament | |
+| `data/person-not-links.csv` | pair of people with matching names, checked and found to be different | |
+| `data/person-unsure.csv` | pair of people with matching names that the sources don't settle | |
 
 **The two date formats are different.** Members files use dots (`21.5.2022`); ministers files use slashes
 (`13/05/2025`). Always use 4-digit years: the date parser accepts `14.2.18` silently and produces the year 18
@@ -171,7 +173,7 @@ a directory containing `sources.csv`. Keep the reviewed service periods, origina
 In particular Percy Ferguson's second seat is outside the register's list of service periods, and
 Patrick Lynch's retirement year refers to federal service. Use the dated state service in their biographies.
 
-- **wa id** comes from the [Biographical Register](https://www.parliament.wa.gov.au/Parliament/Library/MPHistoricalData.nsf/ScreenMemberBios).
+- **wa id** normally comes from the [Biographical Register](https://www.parliament.wa.gov.au/Parliament/Library/MPHistoricalData.nsf/ScreenMemberBios).
   Its `viewMemberFMID` list supplies the FileMaker member number and name. Each biography gives the service history.
   The [Assembly](https://www.parliament.wa.gov.au/parliament/memblist.nsf/WebCurrentMembLA) and
   [Council](https://www.parliament.wa.gov.au/parliament/memblist.nsf/WebCurrentMembLC) lists give current names, seats and parties.
@@ -183,10 +185,13 @@ Patrick Lynch's retirement year refers to federal service. Use the dated state s
   For example, WA id 500010 has member id 8500012 for its first Council period.
 - **Dates** describe service. For a Council election the term can start months after polling day.
   The statewide Council replaced the regions on 22 May 2025. A change of house, seat or party starts a new period.
-- **review.csv** gives the name, source URL and reason. A party-only review keeps
-  the dated service with the party blank. Other entries stay out of both import files, including duplicate ids,
-  incomplete dates and conflicting Assembly seat histories. twfy reads only `people.csv` and `members.csv`.
-- **sources.csv** records supplementary evidence by member id. The register supplies the identity.
+- The [historical extraction guide](wa-history.md) covers the early Council and one-off Hansard work.
+  IDs 900010–900450 are local identifiers for 45 early officeholders. Preserve them across exports.
+  Check for collisions with any newly assigned register numbers before adding a biography.
+- **review.csv** retains the register export exceptions. Check the reviewed histories and
+  `sources.csv` before acting on a row. A register parsing failure can have a manually verified period.
+  The loader reads only `people.csv` and `members.csv` in this directory.
+- **sources.csv** records supplementary evidence by member id. Use the register or the linked historical record for identity.
   Where its history is incomplete, check the linked Wikipedia biography or term list, including notes
   on defections, recounts and vacancies. Match the chamber, seat and dates as well as the surname.
   Keep the original member id on the first part of a split period. New periods use unused digits.
@@ -458,6 +463,30 @@ after changing this file (`hansard:load-state-members` with the state, such as `
 
 The spec in `spec/lib/person_links_spec.rb` fails if a row names a person who is missing from the files, points at an
 id that no federal or state person has, has the wrong name, or lists a state person twice.
+
+### data/person-not-links.csv and data/person-unsure.csv
+
+`find-state-duplicates.rb` lists people whose names match across parliaments. Every pair it finds goes in one of three
+files once someone has checked it against a primary source: `person-links.csv` if they are the same person,
+`person-not-links.csv` if they are different people, or `person-unsure.csv` if the sources don't settle it.
+
+Both files have the columns `person id, state, state id, name, other name` and a last column of evidence. A row names
+the state member by **state** and **state id**, and the other person by the **person id** the site gives them, as
+the script prints it. A pair between two states can be written from either side. Cite the source in the last
+column, such as a parliament's former member page or the Australian Dictionary of Biography, and say why the two
+can't be one person: dates of birth or death, or both sitting at the same time. In `person-unsure.csv`, say what
+would settle it instead.
+
+Check the files with:
+
+```
+bundle exec ./find-state-duplicates.rb --state=all --check
+```
+
+It lists the full-name and middle-name matches that are in none of the three files, and exits 1 if there are any. CI
+runs it on every pull request, so new members' data fails until each new match is checked. `--linked` also lists
+the pairs already settled, tagged `[linked]`, `[different]` or `[unsure]`. Only `person-links.csv` changes what
+twfy loads.
 
 Workflows, as for the federal files:
 - **Someone leaves:** fill in the end date and reason on their last row.
