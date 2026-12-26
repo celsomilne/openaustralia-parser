@@ -50,7 +50,7 @@ shell: ## Open a shell in the app container, or in a fresh one if it has stopped
 # The specs recreate their tables before each run, so there's no database to reset first
 test: ## Run the specs as CI does, in the app container (ARGS=spec/lib/name_spec.rb:42 to narrow)
 	@$(call in_ready_app,bundle exec rspec $(ARGS))
-lint: ## Run RuboCop in the app container (ARGS=<paths> to narrow); CI doesn't run it yet
+lint: ## Run RuboCop in the app container (ARGS=<paths> to narrow)
 	@$(call in_ready_app,bundle exec rubocop $(ARGS))
 console: ## Open IRB with the parser's lib loaded, in the app container
 	@$(call in_ready_app,script/console)

@@ -93,3 +93,8 @@ Style/HashTransformValues:
 
 Style/SlicingWithRange:
   Enabled: true
+
+# Array#join uses a Nokogiri node's text, so dropping map(&:to_s) would lose a speech's markup.
+Style/MapJoin:
+  Exclude:
+    - "lib/speech.rb"

@@ -97,9 +97,9 @@ locally.
 
 ## CI
 
-`.github/workflows/ruby.yaml` runs on every pull request and on pushes to `main`. Two jobs: `test` (`bundle exec rspec`
-against a real MySQL service container) and `scripts` (`parse-members.rb --no-load`, `postcodes.rb --no-load`). A third,
-`lint` (RuboCop), is in the file but commented out, so run `make lint` yourself.
+`.github/workflows/ruby.yaml` runs on every pull request and on pushes to `main`. Its main jobs are `test` (`bundle exec
+rspec` against a real MySQL service container), `scripts` (`parse-members.rb --no-load`, `postcodes.rb --no-load`) and
+`lint` (`bundle exec rubocop`).
 
 ## Structure
 
