@@ -65,7 +65,7 @@ class Configuration
     # rblib's MySociety::Config.get treats an explicit nil default the same as
     # no default (raises either way, see its `elsif !default.nil?`), so this
     # must be a real string, not nil, to actually avoid raising.
-    @sentry_dsn ||= MySociety::Config.get("SENTRY_DSN", "")
+    @sentry_dsn ||= MySociety::Config.get("SENTRY_DSN", "") # rubocop:disable Naming/MemoizedInstanceVariableName
   end
 
   # Reports uncaught exceptions to Sentry, if configured. Safe to call even
