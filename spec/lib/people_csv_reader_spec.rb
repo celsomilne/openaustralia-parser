@@ -2,6 +2,7 @@
 
 require_relative "../spec_helper"
 require "people_csv_reader"
+require "tempfile"
 
 RSpec.describe PeopleCSVReader do
   it "reads Sophie Mirabella's record correctly" do
@@ -45,5 +46,13 @@ RSpec.describe PeopleCSVReader do
     expect(sophie_mirabella.minister_positions.to_yaml).to eq ref.minister_positions.to_yaml
     expect(sophie_mirabella.birthday).to eq ref.birthday
     expect(sophie_mirabella.aph_id).to eq ref.aph_id
+  end
+
+  it "refuses two people with one aph id" do
+    Tempfile.create("people.csv") do |file|
+      file.write("person count,aph id,name,birthday,alt name\n,,,,\n1,83P,Tony Example,,\n2,EZ5,Tina Sample,,\n3,83P,Pat Other,,\n")
+      file.flush
+      expect { described_class.read_people(file.path) }.to raise_error("The same aph id is given to Tony Example and Pat Other (83P)")
+    end
   end
 end

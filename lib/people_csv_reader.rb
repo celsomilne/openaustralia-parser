@@ -43,7 +43,16 @@ class PeopleCSVReader
         aph_id: aph_id
       )
     end
+    check_aph_ids(people)
     people
+  end
+
+  # Hansard names each speaker by their aph id, so two people with one id would have their speeches mixed up.
+  def self.check_aph_ids(people)
+    shared = people.select(&:aph_id).group_by(&:aph_id).select { |_id, holders| holders.size > 1 }
+    return if shared.empty?
+
+    raise "The same aph id is given to #{shared.map { |id, holders| "#{holders.map { |p| p.name.full_name }.join(' and ')} (#{id})" }.join(', ')}"
   end
 
   def self.read_members_csv(people, filename, house)
