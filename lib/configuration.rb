@@ -111,6 +111,11 @@ class Configuration
     end
   end
 
+  # DB_PORT wins, as it says where the development database is published. twfy's conf/general has no port setting.
+  def database_port
+    (ENV["DB_PORT"] || @conf["database_port"] || 3306).to_i
+  end
+
   def test?
     @app_env == "test"
   end

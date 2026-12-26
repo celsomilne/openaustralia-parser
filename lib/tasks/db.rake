@@ -11,6 +11,7 @@ namespace :db do
     ActiveRecord::Base.establish_connection(
       adapter: "mysql2",
       host: conf.database_host,
+      port: conf.database_port,
       username: conf.database_user,
       password: conf.database_password,
       database: conf.database_name
@@ -26,7 +27,7 @@ namespace :db do
 
     configs.each do |conf|
       puts "Creating #{conf.database_name}..."
-      system("mysql -h #{conf.database_host} -u #{Shellwords.escape(conf.database_user)} --password=#{Shellwords.escape(conf.database_password)} -e 'CREATE DATABASE IF NOT EXISTS #{conf.database_name};'")
+      system("mysql -h #{conf.database_host} -P #{conf.database_port} -u #{Shellwords.escape(conf.database_user)} --password=#{Shellwords.escape(conf.database_password)} -e 'CREATE DATABASE IF NOT EXISTS #{conf.database_name};'")
       # system("mysql -h #{conf.database_host} -u root -p -e 'GRANT ALL PRIVILEGES ON #{conf.database_name}.* TO #{conf.database_user}@localhost;'")
     end
     # system("mysql -h #{configs.first.database_host} -u root -p -e 'FLUSH PRIVILEGES;'")
@@ -44,7 +45,7 @@ namespace :db do
         abort "Refusing to drop production database! Set DISABLE_DATABASE_ENVIRONMENT_CHECK=1 to override."
       end
       puts "Dropping #{conf.database_name}..."
-      system("mysql -h #{conf.database_host} -u #{Shellwords.escape(conf.database_user)} --password=#{Shellwords.escape(conf.database_password)} -e 'DROP DATABASE IF EXISTS #{conf.database_name};'")
+      system("mysql -h #{conf.database_host} -P #{conf.database_port} -u #{Shellwords.escape(conf.database_user)} --password=#{Shellwords.escape(conf.database_password)} -e 'DROP DATABASE IF EXISTS #{conf.database_name};'")
     end
   end
 
@@ -85,6 +86,7 @@ namespace :db do
       "--no-tablespaces",
       "--set-gtid-purged=OFF",
       "-h", conf.database_host,
+      "-P", conf.database_port,
       "-u", conf.database_user,
       "-p#{conf.database_password}",
       conf.database_name,
@@ -104,7 +106,7 @@ namespace :db do
     conn = ActiveRecord::Base.connection
 
     dump_args = "--no-create-info --compact --skip-extended-insert --no-tablespaces"
-    mysql_args = "-h #{conf.database_host} -u #{conf.database_user} -p#{conf.database_password} #{conf.database_name}"
+    mysql_args = "-h #{conf.database_host} -P #{conf.database_port} -u #{conf.database_user} -p#{conf.database_password} #{conf.database_name}"
 
     # rough range with not much happening at each end
     from_date = "2011-01-15"

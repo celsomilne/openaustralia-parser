@@ -25,6 +25,7 @@ morph_api_key: XXXXXXXXXXXXXXXXXXXX
 # Standalone development override of twfy/conf/general (so you don't need PHP)
 
 # database_host: localhost
+# database_port: 3306 # DB_PORT overrides it. Needs a host such as 127.0.0.1, as localhost means the socket.
 # database_user: openaustralia
 # database_password: openaustralia
 # database_name: openaustralia

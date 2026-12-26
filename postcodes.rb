@@ -62,7 +62,7 @@ class Postcodes
 
     if options[:load_database]
       conf = Configuration.new
-      db = Mysql2::Client.new(host: conf.database_host, username: conf.database_user, password: conf.database_password,
+      db = Mysql2::Client.new(host: conf.database_host, port: conf.database_port, username: conf.database_user, password: conf.database_password,
                               database: conf.database_name)
 
       # Clear out the old data
