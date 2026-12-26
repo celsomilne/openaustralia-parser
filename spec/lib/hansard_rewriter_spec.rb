@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../spec_helper"
+require "hansard_day"
 require "hansard_rewriter"
 require "log4r"
 
@@ -121,6 +122,39 @@ RSpec.describe HansardRewriter do
 
     it "keeps the citation URL and ampersand as real text, not reparsed markup" do
       expect(result).to include("See &lt;https://example.org&gt; for details, and Smith &amp; Jones report.")
+    end
+  end
+
+  describe "with a table in a speech" do
+    let(:xml) do
+      <<~XML
+        <talk.text>
+          <body>
+            <p class="HPS-Normal"><span class="HPS-Normal"><a href="83L" type="MemberSpeech"><span class="HPS-MemberSpeech">Ms GILLARD</span></a> (<span class="HPS-Time">14:01</span>): I table the list.</span></p>
+            <table class="#{css_class}">
+              <tr><td colspan="2"><p class="HPS-Normal"><span>Ministry &amp; duties</span></p></td></tr>
+              <tr><td><p class="HPS-Normal"><span>Prime Minister</span></p></td><td><p>Julia Gillard</p><p>MP</p></td></tr>
+            </table>
+            <p class="HPS-Normal"><span class="HPS-Normal">That is all.</span></p>
+          </body>
+        </talk.text>
+      XML
+    end
+    let(:speech) { Nokogiri::XML(HansardRewriter.new(Log4r::Logger.new("TestHansardParser")).process_textnode(xml)).at("speech") }
+
+    %w[HPS-Hansard HPS-TableNormal HPS-TableGrid].each do |css_class|
+      context "when its class is #{css_class}" do
+        let(:css_class) { css_class }
+
+        it "keeps it in place, between the paragraphs around it" do
+          expect(HansardSpeech.clean_content_any(speech)).to eq(
+            "<p>I table the list.</p>" \
+            "<table border=\"0\"><tr><td valign=\"top\" colspan=\"2\"><p>Ministry &amp; duties</p></td></tr>" \
+            "<tr><td valign=\"top\"><p>Prime Minister</p></td><td valign=\"top\"><p>Julia Gillard</p><p>MP</p></td></tr></table>" \
+            "<p>That is all.</p>"
+          )
+        end
+      end
     end
   end
 

@@ -90,6 +90,22 @@ class HansardRewriter
     aph_id
   end
 
+  # An HTML table in the older format's markup, which HansardSpeech.clean_content_table reads. Each paragraph in a cell
+  # stays a paragraph.
+  def rewrite_table(table)
+    rows = table.search(".//tr").map do |row|
+      entries = row.search("./td | ./th").map do |cell|
+        paragraphs = cell.search(".//p").map(&:inner_text)
+        paragraphs = [cell.inner_text] if paragraphs.empty?
+        paras = paragraphs.map { |text| santize(text, false) }.reject(&:empty?).map { |text| "<para>#{restore_tags(text)}</para>" }
+        colspan = " colspan=\"#{cell['colspan']}\"" if cell["colspan"].to_i > 1
+        "<entry#{colspan}>#{paras.join}</entry>"
+      end
+      "<row>#{entries.join}</row>"
+    end
+    "<table><tbody>#{rows.join}</tbody></table>"
+  end
+
   # This function is the core of the new parser.  It takes the raw
   # speech nodes and modifies them to the required format.
   # There are a lot of hard coded heuristic that depend on the unstructured
@@ -161,10 +177,20 @@ XML
     # here would be an absolute path requiring <body> to be the document root, which
     # it never is, so it silently matched nothing and process_textnode always
     # returned "" (dropping every speech's content).
-    input_text_node.search(".//body/p").each do |p|
+    input_text_node.search(".//body/p | .//body/table").each do |p|
       # Skip empty nodes
       if p.inner_text.strip.empty?
         logger.warn "    Ignoring para node as it was empty\n#{p}"
+        next
+      end
+
+      if p.name == "table"
+        parent = amendment_node || text_node
+        if parent.nil?
+          logger.warn "    Ignoring table as text_node was null\n#{p}"
+        else
+          append(parent, rewrite_table(p))
+        end
         next
       end
 
@@ -541,9 +567,6 @@ XML
   end
 
   def rewrite_xml(hansard)
-    # Clean out some useless stuff
-    hansard.search("//table[@class='HPS-TableGrid']").remove
-
     # Rewrite the new format back into a sane format
     hansard.search("//debate").each do |d|
       rewrite_debate(d, 0)
