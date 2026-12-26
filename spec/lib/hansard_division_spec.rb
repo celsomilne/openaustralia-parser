@@ -56,6 +56,22 @@ RSpec.describe HansardDivision do
     expect(division.no_tellers).to eq ["John Smith"]
   end
 
+  it "recognises tellers marked with (Teller) or (teller), as Hansard has done since 2011" do
+    content = Nokogiri::XML("
+      <division>
+        <division.data>
+          <ayes><names><name>Aldred, M. T. (Teller)</name><name>Abdo, B. J.</name></names></ayes>
+          <noes><names><name>Ryan, JC (teller)</name><name>Birmingham, S. J. (Vacancy)</name></names></noes>
+        </division.data>
+      </division>")
+    division = HansardDivision.new(content, "", "", "", double(HansardDay, add_speaker_to_tied_votes?: false))
+
+    expect(division.yes_tellers).to eq ["Aldred, M. T."]
+    expect(division.no_tellers).to eq ["Ryan, JC"]
+    expect(division.yes).to eq ["Aldred, M. T.", "Abdo, B. J."]
+    expect(division.no).to eq ["Ryan, JC", "Birmingham, S. J. (Vacancy)"]
+  end
+
   describe "#passed?" do
     it { expect(division.passed?).to be true }
   end

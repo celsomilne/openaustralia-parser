@@ -114,12 +114,15 @@ class HansardDivision
     "#{speaker_name.last}, " + (speaker_name.initials.empty? ? speaker_name.first : speaker_name.initials)
   end
 
+  # Older Hansard marks a teller with a trailing "*". Since 2011 it's a trailing "(teller)" or "(Teller)".
+  TELLER_MARK = /\s*(?:\*|\(teller\))\s*\z/i
+
   def self.name(text)
-    text =~ /^(.*)\*$/ ? $LAST_MATCH_INFO[1].strip : text
+    text.sub(TELLER_MARK, "")
   end
 
   def self.teller?(text)
-    text =~ /^(.*)\*$/
+    text.match?(TELLER_MARK)
   end
 
   # The placeholder aph uses in a division's pairs where a seat is vacant, either on its own or after the name
