@@ -374,6 +374,11 @@ RSpec.describe Name do
         Name.new(last: "Stott Despoja", first: "Natasha")
     end
 
+    it "parses Stuart Roy St Clair" do
+      expect(Name.title_first_last("Stuart Roy St Clair")).to eq \
+        Name.new(last: "St Clair", first: "Stuart", middle: "Roy")
+    end
+
     it "parses Dan John Van Manen initials" do
       expect(Name.title_first_last("Dan John Van Manen").real_initials).to eq "DJ"
     end
