@@ -17,6 +17,11 @@ module AphMechanizeAgent
   # with_backoff has given up should stop making requests and try again later.
   RATE_LIMIT_RESPONSE_CODES = %w[403 429].freeze
 
+  # Connection problems that usually pass.
+  NETWORK_ERRORS = [
+    Net::OpenTimeout, Net::ReadTimeout, Net::HTTP::Persistent::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, EOFError
+  ].freeze
+
   # Returns a Mechanize agent configured with the UA aph.gov.au has asked us to use.
   def self.new_agent
     agent = Mechanize.new
@@ -25,17 +30,20 @@ module AphMechanizeAgent
   end
 
   # Retries the given block with exponential backoff when aph.gov.au responds with a
-  # retryable error (e.g. 403 when we're making requests too quickly). Re-raises once
+  # retryable error (e.g. 403 when we're making requests too quickly), or when the
+  # connection to it fails or times out. Re-raises once
   # attempts are exhausted, or immediately for any other kind of error.
   def self.with_backoff(attempts: 5, initial_delay: 5)
     delay = initial_delay
     attempt = 1
     begin
       yield
-    rescue Mechanize::ResponseCodeError => e
-      raise unless RETRYABLE_RESPONSE_CODES.include?(e.response_code) && attempt < attempts
+    rescue Mechanize::ResponseCodeError, *NETWORK_ERRORS => e
+      raise unless attempt < attempts
+      raise if e.is_a?(Mechanize::ResponseCodeError) && !RETRYABLE_RESPONSE_CODES.include?(e.response_code)
 
-      warn "aph.gov.au returned #{e.response_code}, retrying in #{delay}s (attempt #{attempt}/#{attempts})"
+      problem = e.is_a?(Mechanize::ResponseCodeError) ? "aph.gov.au returned #{e.response_code}" : "Could not reach aph.gov.au (#{e.class})"
+      warn "#{problem}, retrying in #{delay}s (attempt #{attempt}/#{attempts})"
       sleep delay
       attempt += 1
       delay *= 2
