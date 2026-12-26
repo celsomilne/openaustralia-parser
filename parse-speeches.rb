@@ -6,6 +6,7 @@ require "bundler/setup"
 $LOAD_PATH.unshift "#{File.dirname(__FILE__)}/lib"
 require "optparse"
 require "ruby-progressbar"
+require "ruby-progressbar/outputs/null"
 
 require_relative "lib/people"
 require_relative "lib/hansard_parser"
@@ -126,7 +127,9 @@ class ParseSpeeches
     parser = HansardParser.new(people, output_dir: output_dir)
 
     progress = ProgressBar.create(title: "parse-speeches",
-                                  total: ((to_date - from_date + 1) * 2).to_i, format: "%t %e: |%B|")
+                                  total: ((to_date - from_date + 1) * 2).to_i, format: "%t %e: |%B|",
+                                  # Cron emails what it prints, so only someone at a terminal sees the bar.
+                                  output: $stdout.tty? ? $stdout : ProgressBar::Outputs::Null)
 
     # Kind of helpful to start at the end date and go backwards when using the "--proof" option. So, always going to do this now.
     date = to_date
