@@ -37,7 +37,8 @@ class Name
     (n1 == "stott" && n2 == "despoja") ||
       (n1 == "van" && n2 == "manen") ||
       (n1 == "di" && n2 == "natale") ||
-      (n1 == "nampijinpa" && n2 == "price")
+      (n1 == "nampijinpa" && n2 == "price") ||
+      (n1 == "st" && n2 == "clair")
   end
 
   def self.last_title_first(text)
