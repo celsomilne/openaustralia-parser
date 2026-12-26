@@ -14,15 +14,6 @@ class Configuration
   # do with where rblib physically lives relative to this file.
   RBLIB_PATH = File.expand_path("../../rblib", __dir__)
 
-  # Loads the MySociety module (idempotent, cheap to call repeatedly), for
-  # code that needs it directly - eg lib/sitemap_generator/news.rb's
-  # MySociety::Config.fork_php - independent of whether Configuration itself
-  # went on to load DB config from it (see load_mysociety_config below,
-  # which skips that part whenever configuration.yml already has it).
-  def self.require_mysociety_config
-    require "#{RBLIB_PATH}/config"
-  end
-
   def load_configuration_file_values
     @database_host = @conf["database_host"]
     @database_user = @conf["database_user"]
@@ -46,7 +37,7 @@ class Configuration
     return if required_fields.all? { |field| @conf[field] }
 
     # Load the information from the mysociety configuration
-    self.class.require_mysociety_config
+    require "#{RBLIB_PATH}/config"
     MySociety::Config.set_file("#{web_root}/twfy/conf/general")
     @database_host ||= MySociety::Config.get("DB_HOST")
     @database_user ||= MySociety::Config.get("DB_USER")
@@ -87,27 +78,6 @@ class Configuration
       # cron (dailyupdate/morningupdate), not per public web request, so
       # full tracing is cheap and gives complete data rather than a sample.
       config.traces_sample_rate = 1.0
-    end
-
-    subscribe_active_record_queries_to_sentry
-  end
-
-  # ActiveRecord is only used for sitemap generation (see the Gemfile) - the
-  # main Hansard parse/load path shells out to twfy's own scripts/xml2db.pl
-  # instead (see parse-speeches.rb), so this only covers sitemap queries.
-  # SCHEMA/TRANSACTION excluded to match sentry-rails' own ActiveRecord
-  # subscriber - neither is a query worth its own span. Each span is
-  # attached to whatever transaction report_errors started for this run;
-  # Sentry.with_child_span is a no-op without one.
-  def subscribe_active_record_queries_to_sentry
-    return unless defined?(ActiveSupport::Notifications)
-
-    ActiveSupport::Notifications.subscribe("sql.active_record") do |_name, start, finish, _id, payload|
-      next if %w[SCHEMA TRANSACTION].include?(payload[:name])
-
-      Sentry.with_child_span(op: "db.query", description: payload[:sql], start_timestamp: start.to_f) do |span|
-        span&.set_timestamp(finish.to_f)
-      end
     end
   end
 

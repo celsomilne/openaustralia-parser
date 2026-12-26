@@ -84,7 +84,6 @@ Called from the OpenAustralia.org web application (twfy - another git submodule 
   * `bundle exec parse-speeches.rb previous-working-day`
   * twfy's `scripts/stateupdate` loads reviewed member files and runs `sync-state.rb` for each enabled
     debate source. It compares the whole supported listing with the database by chamber and date.
-  * `bundle exec sitemap.rb`
 * These do not appear to call the parser
   * 4:23am Sunday — weeklyupdate (staging + production)
   * 10:00am Mon-Fri — alertmailer (staging + production)
@@ -118,7 +117,6 @@ bundle exec ruby nsw-photos.rb --input=/path/to/nsw-photos.json --output-dir=/pa
 # Crontab runs:
 bundle exec parse-member-links.rb
 bundle exec parse-speeches.rb previous-working-day
-bundle exec sitemap.rb
 
 # Misc Utilities
 
@@ -395,7 +393,7 @@ To run them on the host after `make setup`:
 
 ```bash
 make services-up                 # Start MySQL via Docker, if it isn't running
-EXCLUDE_NEWS=1 bundle exec rspec # as CI does; the sitemap's news section needs PHP
+bundle exec rspec
 bundle exec rubocop
 make down                        # Stop MySQL (make clobber also deletes its data)
 ```
@@ -503,19 +501,6 @@ parse-speeche:  50% |ooooooooooooooooooooo                     | ETA:  00:00:19
         from ../../openaustralia-parser/parse-speeches.rb:94
 Xapian indexing
 Running rssgenerate
-./sitemap.rb:386:in `notify_search_engines': uninitialized constant Sitemap::PINGMYMAP_API_URL (NameError)
-        from ./sitemap.rb:453
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap1.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap2.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap3.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap4.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap5.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap6.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap7.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap8.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap9.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap10.xml.gz)...
-Writing sitemap file (/srv/www/www.openaustralia.org/current/twfy/www/docs/sitemaps/sitemap11.xml.gz)...
 Whole thing done time: 2017-09-05 10:40:40
 ```
 

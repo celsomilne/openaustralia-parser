@@ -38,8 +38,6 @@ jobs:
         } >> configuration.yml
     - run: git clone --depth 1 https://github.com/openaustralia/rblib.git ../rblib
     - run: bundle exec rspec
-      env:
-        EXCLUDE_NEWS: "1"
     - uses: qltysh/qlty-action/coverage@56bee2d751c94b7bd8de22f64c9b5f398048e13f # v2.8.1
       with:
         token: ${{ secrets.QLTY_COVERAGE_TOKEN }}

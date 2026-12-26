@@ -29,7 +29,6 @@ services:
     network_mode: service:mysql
     environment:
       START_LIMIT: &start_limit ${START_LIMIT:-5m} # how long startup may take before it counts as failed; see "If the app won't start" in the README
-      EXCLUDE_NEWS: "1" # as CI does: the sitemap's news section needs PHP, which this image doesn't have
     depends_on:
       mysql:
         condition: service_healthy

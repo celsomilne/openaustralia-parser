@@ -4,7 +4,7 @@ source "https://rubygems.org"
 
 ruby file: ".ruby-version"
 
-gem "activerecord", "~> 8.0.4", require: "active_record" # For sitemap generation
+gem "activerecord", "~> 8.0.4", require: "active_record" # For the specs and the db: rake tasks
 gem "builder", "~> 3.0"
 gem "csv"
 gem "ferrum", "~> 1.0" # Drives Chrome for the South Australian Hansard API

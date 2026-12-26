@@ -9,8 +9,8 @@ The OpenAustralia Hansard parser: Ruby scripts that parse Hansard from the Austr
 the OpenAustralia.org.au database. It is consumed as a git submodule of
 [`openaustralia/openaustralia`](https://github.com/openaustralia/openaustralia) (the umbrella repository), and in
 production is driven by the `twfy` app's cron scripts (`dailyupdate` runs `parse-member-links.rb` nightly;
-`morningupdate` runs `parse-speeches.rb previous-working-day`, twfy's `stateupdate` (which calls
-`sync-state.rb` for debate sources), then `sitemap.rb` on weekdays).
+`morningupdate` runs `parse-speeches.rb previous-working-day` and twfy's `stateupdate`, which calls
+`sync-state.rb` for debate sources, on weekdays).
 
 ## Setup
 
@@ -60,7 +60,7 @@ settings work unchanged inside it. To run specs on the host instead, `make servi
 
 | Variable  | Default | Publishes                                                                                                   |
 |-----------|---------|-------------------------------------------------------------------------------------------------------------|
-| `DB_PORT` | 3306    | MySQL. The specs and sitemap read it too; `postcodes.rb` and the `db:` rake tasks still use 3306 ([#1006](https://github.com/openaustralia/openaustralia/issues/1006)) |
+| `DB_PORT` | 3306    | MySQL. The specs read it too; `postcodes.rb` and the `db:` rake tasks still use 3306 ([#1006](https://github.com/openaustralia/openaustralia/issues/1006)) |
 
 Put overrides in `.env` at the repo root, which is gitignored, with different values in each worktree. Compose reads
 it however you start the stack. Containers and data are named `openaustralia-parser` (`name:` in `compose.yaml`), so a second checkout of
@@ -72,8 +72,7 @@ server installed on the host is the usual culprit.
 
 ## Commands
 
-`make test` and `make lint` run the first three in the app container. On the host, set `EXCLUDE_NEWS=1` for the specs
-as CI does, or the sitemap specs fail for want of PHP.
+`make test` and `make lint` run the first three in the app container.
 
 ```
 bundle exec rake                     # default task: the RSpec suite
@@ -103,8 +102,8 @@ against a real MySQL service container) and `scripts` (`parse-members.rb --no-lo
 
 ## Structure
 
-- Top-level `*.rb` scripts are the entry points; the daily ones are `parse-speeches.rb`, `parse-member-links.rb`
-  and `sitemap.rb`. `lib/` holds the parser proper (`hansard_parser.rb`, `hansard_rewriter.rb`, `people.rb`, ...).
+- Top-level `*.rb` scripts are the entry points; the daily ones are `parse-speeches.rb` and
+  `parse-member-links.rb`. `lib/` holds the parser proper (`hansard_parser.rb`, `hansard_rewriter.rb`, `people.rb`, ...).
 - `data/*.csv` (people, representatives, senators, ministers, shadow-ministers) are **maintained by hand** for
   by-elections, party changes and reshuffles - a routine workflow here, not an anomaly. The full workflows and file
   formats are in `docs/data-updates.md`. The most common parser failure is an unrecognised person in a division;

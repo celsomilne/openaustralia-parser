@@ -51,7 +51,6 @@ Layout/EmptyLinesAroundMethodBody:
 Layout/HashAlignment:
   Exclude:
     - 'lib/hansard_parser.rb'
-    - 'lib/sitemap_generator.rb'
     - 'spec/lib/people_csv_reader_spec.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
@@ -60,7 +59,6 @@ Layout/HashAlignment:
 Layout/LineEndStringConcatenationIndentation:
   Exclude:
     - 'lib/people_image_downloader.rb'
-    - 'spec/scripts/sitemap_spec.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 Layout/RescueEnsureAlignment:
@@ -112,13 +110,11 @@ Lint/NestedMethodDefinition:
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Lint/RedundantDirGlobSort:
   Exclude:
-    - 'spec/scripts/sitemap_spec.rb'
     - 'spec/spec_helper.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 Lint/ScriptPermission:
   Exclude:
-    - 'lib/sitemap_generator.rb'
     - 'parse-postcodes.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
@@ -159,7 +155,6 @@ RSpec/DescribeClass:
     - 'spec/scripts/parse_speeches_spec.rb'
     - 'spec/scripts/postcodes_spec.rb'
     - 'spec/scripts/register_split_spec.rb'
-    - 'spec/scripts/sitemap_spec.rb'
 
 RSpec/DescribeMethod:
   Exclude:
@@ -266,7 +261,6 @@ RSpec/MatchWithSimpleRegex:
     - 'spec/scripts/parse_speeches_spec.rb'
     - 'spec/scripts/postcodes_spec.rb'
     - 'spec/scripts/register_split_spec.rb'
-    - 'spec/scripts/sitemap_spec.rb'
 
 RSpec/MultipleDescribes:
   Exclude:
@@ -405,13 +399,6 @@ Style/FileWrite:
 Style/FrozenStringLiteralComment:
   Exclude:
     - '**/*.arb'
-    - 'lib/sitemap_generator/comment.rb'
-    - 'lib/sitemap_generator/counted_file.rb'
-    - 'lib/sitemap_generator/hansard.rb'
-    - 'lib/sitemap_generator/member.rb'
-    - 'lib/sitemap_generator/news.rb'
-    - 'lib/sitemap_generator/sitemap.rb'
-    - 'lib/sitemap_generator/sitemap_url.rb'
     - 'lib/tasks/db_validate_encoding.rake'
     - 'spec/spec_helper.rb'
     - 'spec/support/output_helper.rb'
@@ -464,13 +451,6 @@ Style/MultipleComparison:
   Exclude:
     - 'lib/hansard_day.rb'
     - 'lib/name.rb'
-
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: EnforcedStyle, Recursive.
-# SupportedStyles: literals, strict
-Style/MutableConstant:
-  Exclude:
-    - 'lib/sitemap_generator/sitemap.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 Style/NegativeArrayIndex:
@@ -543,13 +523,6 @@ Style/StringLiterals:
     - 'spec/lib/people_csv_reader_spec.rb'
     - 'spec/scripts/parse_member_links_spec.rb'
     - 'spec/scripts/parse_postcodes_spec.rb'
-
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: AllowMethodsWithArguments, AllowedMethods, AllowedPatterns, AllowComments.
-# AllowedMethods: define_method
-Style/SymbolProc:
-  Exclude:
-    - 'spec/scripts/sitemap_spec.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyleForMultiline.
